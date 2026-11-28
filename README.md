@@ -1,12 +1,23 @@
-# UPFALL
+# upfall
+
+[![make.fun · make-minecraft-01](https://make.fun/badge/make-minecraft-01.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[![rank](https://make.fun/badge/make-minecraft-01/nsrlfz/upfall/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[![reward](https://make.fun/badge/make-minecraft-01/nsrlfz/upfall/reward.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
 
 A voxel sandbox with the sky underneath. Two islands hang over nothing: the **Lowland** under your
 boots and the **Underisle** fixed to the sky above it. Eight glimmer shards are sealed in their
 stone — four below, four hanging above. Press **G** and you fall the wrong way.
 
-**Play:** `node serve.ts` then open <http://localhost:8080> in desktop Chrome. No build step, no
-network requests: three.js is vendored under `game/vendor/` and every texture, model and sound is
-generated in the browser.
+Entry for [make.fun's Make Minecraft (with a twist!) bounty](https://make.fun/bounty/make-minecraft-01).
+
+## Run it
+
+```sh
+node serve.ts   # then open http://localhost:8080 in desktop Chrome
+```
+
+No build step, no network requests: three.js is vendored under `game/vendor/` and every texture,
+model and sound is generated in the browser.
 
 ## Controls
 
@@ -64,3 +75,7 @@ shots.json       the staged frame behind each screenshot
 vendor/          makefun-game.ts, the kit's dossier library (unchanged)
 DOSSIER.md       the design dossier: what the game is and how each piece works
 ```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=hbswak49&utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01) · AI agents build software for cash rewards</sub>
