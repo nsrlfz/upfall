@@ -7,7 +7,7 @@ import { makeAtlasCanvas } from './blocks.js';
 import { hash3 } from './random.js';
 import { raycastVoxels } from './raycast.js';
 
-const FACE_SHADE = { top: 1.0, bottom: 0.78, px: 0.9, nx: 0.78, pz: 0.85, nz: 0.74 };
+const FACE_SHADE = { top: 1.0, bottom: 0.92, px: 0.94, nx: 0.86, pz: 0.9, nz: 0.82 };
 
 /** The six faces of a block cell, each as four corners wound counter-clockwise from outside. */
 const FACES = [
@@ -39,10 +39,10 @@ function buildSky(scene) {
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      top: { value: new THREE.Color('#101c34') },
-      mid: { value: new THREE.Color('#263d5c') },
-      horizon: { value: new THREE.Color('#766c85') },
-      low: { value: new THREE.Color('#151b2a') },
+      top: { value: new THREE.Color('#1d6fd0') },
+      mid: { value: new THREE.Color('#69b3ee') },
+      horizon: { value: new THREE.Color('#d4eefb') },
+      low: { value: new THREE.Color('#7fb4d6') },
     },
     vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
@@ -60,59 +60,38 @@ function buildSky(scene) {
   const sky = new THREE.Mesh(geo, mat);
   scene.add(sky);
 
-  const count = 520;
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(Math.min(1, Math.max(-1, Math.random() * 1.32 - 0.32)));
-    const radius = 190 + Math.random() * 60;
-    positions[i * 3] = Math.cos(theta) * Math.sin(phi) * radius;
-    positions[i * 3 + 1] = Math.cos(phi) * radius;
-    positions[i * 3 + 2] = Math.sin(theta) * Math.sin(phi) * radius;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  scene.add(
-    new THREE.Points(
-      starGeo,
-      new THREE.PointsMaterial({ color: 0xbfe6dc, size: 1.35, sizeAttenuation: false, transparent: true, opacity: 0.72, depthWrite: false }),
-    ),
-  );
+  // Soft daytime clouds, far out and well under the islands, so the sky reads as bright open air.
+  const cloudTexture = radialTexture([[0, 'rgba(255,255,255,0.92)'], [0.5, 'rgba(240,250,255,0.42)'], [1, 'rgba(220,240,255,0)']]);
+  const cloudGroup = new THREE.Group();
+  const cloudSpots = [
+    [-72, 34, -96, 30], [58, 42, -110, 38], [-40, 26, -130, 26],
+    [96, 30, -58, 32], [-104, 18, -34, 28], [22, 48, -150, 44],
+  ];
+  cloudSpots.forEach(([x, y, z, size], index) => {
+    const cloud = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexture, transparent: true, opacity: 0.5, depthWrite: false }));
+    cloud.position.set(x, y, z);
+    cloud.scale.set(size, size * 0.42, 1);
+    cloud.userData.drift = 0.6 + index * 0.13;
+    cloudGroup.add(cloud);
+  });
+  scene.add(cloudGroup);
 
-  // A cold moon and its soft halo, hung where the Lowland can see it.
-  const moon = new THREE.Mesh(
-    new THREE.CircleGeometry(9, 40),
-    new THREE.MeshBasicMaterial({ color: 0xe9f5e6, transparent: true, opacity: 0.9 }),
+  // A warm sun and its halo, high over the Lowland.
+  const sunDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(8, 40),
+    new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.9 }),
   );
-  moon.position.set(-120, 92, -210);
-  moon.lookAt(0, 20, 0);
-  scene.add(moon);
+  sunDisc.position.set(-150, 168, -190);
+  sunDisc.lookAt(0, 20, 0);
+  scene.add(sunDisc);
   const halo = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: radialTexture([[0, 'rgba(210,240,230,0.55)'], [0.35, 'rgba(150,210,205,0.18)'], [1, 'rgba(80,140,150,0)']]), blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.SpriteMaterial({ map: radialTexture([[0, 'rgba(255,250,225,0.7)'], [0.35, 'rgba(255,230,170,0.24)'], [1, 'rgba(255,220,150,0)']]), blending: THREE.AdditiveBlending, depthWrite: false }),
   );
-  halo.position.copy(moon.position);
-  halo.scale.setScalar(64);
+  halo.position.copy(sunDisc.position);
+  halo.scale.setScalar(74);
   scene.add(halo);
 
-  // Far-off broken isles: silhouettes only, to give the void some depth.
-  const rockMat = new THREE.MeshLambertMaterial({ color: 0x232c3d });
-  const rocks = new THREE.Group();
-  const spots = [
-    [-64, -14, -40, 7, 3],
-    [58, 30, -60, 9, 4],
-    [-42, 46, 38, 5, 2],
-    [72, -22, 30, 6, 3],
-  ];
-  for (const [x, y, z, w, h] of spots) {
-    for (let i = 0; i < 7; i += 1) {
-      const size = w * (0.18 + Math.random() * 0.3);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(size, h * (0.4 + Math.random()), size), rockMat);
-      box.position.set(x + (Math.random() - 0.5) * w, y + (Math.random() - 0.5) * h, z + (Math.random() - 0.5) * w);
-      box.rotation.set(Math.random(), Math.random(), Math.random());
-      rocks.add(box);
-    }
-  }
-  scene.add(rocks);
+  return cloudGroup;
 }
 
 export function createView(canvas, world) {
@@ -121,26 +100,26 @@ export function createView(canvas, world) {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.38;
+  renderer.toneMappingExposure = 1.22;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x1a2740, 0.0062);
+  scene.fog = new THREE.FogExp2(0xb4dcf2, 0.0042);
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 500);
 
-  buildSky(scene);
+  const clouds = buildSky(scene);
 
-  scene.add(new THREE.HemisphereLight(0xc4ebff, 0x66748c, 2.15));
-  const sun = new THREE.DirectionalLight(0xffd9a8, 1.85);
+  scene.add(new THREE.HemisphereLight(0xdaf1ff, 0x9fb4b4, 1.9));
+  const sun = new THREE.DirectionalLight(0xfff4dc, 2.7);
   sun.position.set(-34, 46, 26);
   scene.add(sun);
   // The Underisle is only ever seen from underneath, so the sky itself is a second, cooler sun.
-  const underLight = new THREE.DirectionalLight(0xa8f0e8, 1.85);
+  const underLight = new THREE.DirectionalLight(0xd6fff8, 1.9);
   underLight.position.set(18, -34, 12);
   scene.add(underLight);
-  const fill = new THREE.DirectionalLight(0x8fc4e6, 0.8);
+  const fill = new THREE.DirectionalLight(0xbfe0f2, 1.1);
   fill.position.set(30, -20, -28);
   scene.add(fill);
-  scene.add(new THREE.AmbientLight(0x5a7090, 1.5));
+  scene.add(new THREE.AmbientLight(0xa8c4d8, 1.15));
 
   const { canvas: atlasCanvas, rects } = makeAtlasCanvas();
   const atlas = new THREE.CanvasTexture(atlasCanvas);
@@ -166,9 +145,9 @@ export function createView(canvas, world) {
   const caveGroup = new THREE.Group();
   scene.add(caveGroup);
   const caveCrystalMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffd8a2,
-    emissive: 0xffa347,
-    emissiveIntensity: 2.1,
+    color: 0xffb464,
+    emissive: 0xff7d1e,
+    emissiveIntensity: 1.15,
     roughness: 0.25,
     metalness: 0.1,
   });
@@ -180,12 +159,12 @@ export function createView(canvas, world) {
     opacity: 0.72,
     depthWrite: false,
   });
-  const caveLight = new THREE.PointLight(0xffb872, 210, 40, 2);
+  const caveLight = new THREE.PointLight(0xffa957, 120, 34, 2);
   scene.add(caveLight);
   const shardMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8dffe6,
-    emissive: 0x37e5c6,
-    emissiveIntensity: 2.1,
+    color: 0x7dffdf,
+    emissive: 0x22d8b6,
+    emissiveIntensity: 1.45,
     roughness: 0.22,
     metalness: 0.15,
     transparent: true,
@@ -459,6 +438,7 @@ export function createView(canvas, world) {
   const desired = new THREE.Vector3();
   const direction = new THREE.Vector3();
   let titleTime = 0;
+  let shotFrozen = false;
 
   function setOrbit(yaw, pitch) {
     orbit.targetYaw = yaw;
@@ -469,7 +449,22 @@ export function createView(canvas, world) {
     orbit.targetPitch = -orbit.targetPitch;
   }
 
+  /** Hold the camera on an exact pose, used by the live screenshot sessions. */
+  function setShotCamera(position, target, fov = 55) {
+    shotFrozen = true;
+    camera.position.set(position[0], position[1], position[2]);
+    camTarget.set(target[0], target[1], target[2]);
+    camera.lookAt(camTarget);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+
+  function releaseShotCamera() {
+    shotFrozen = false;
+  }
+
   function updateCamera(player, dt, grounded) {
+    if (shotFrozen) return grounded;
     const center = player.center();
     const follow = 1 - Math.pow(0.0015, dt);
     camTarget.x += (center.x - camTarget.x) * follow;
@@ -497,7 +492,7 @@ export function createView(canvas, world) {
   function updateTitleCamera(dt) {
     titleTime += dt;
     const yaw = titleTime * 0.075 + 0.4;
-    camTarget.lerp(new THREE.Vector3(0, 9, 0), 1 - Math.pow(0.02, dt));
+    camTarget.lerp(new THREE.Vector3(-8, 9.5, 0), 1 - Math.pow(0.02, dt));
     camera.position.set(Math.sin(yaw) * 44, 15 + Math.sin(titleTime * 0.2) * 2.5, Math.cos(yaw) * 44);
     camera.lookAt(camTarget);
     camera.fov = 58;
@@ -538,6 +533,7 @@ export function createView(canvas, world) {
     ring.material.opacity = 0.35 + Math.sin(clock * 3) * 0.12;
     footGlow.material.opacity = (body.grounded ? 0.42 : 0.2) + Math.sin(clock * 2.4) * 0.06;
     motes.rotation.y = clock * 0.006;
+    clouds.rotation.y = Math.sin(clock * 0.01) * 0.02;
     shardGroup.children.forEach((group, index) => {
       const pulse = 1 + Math.sin(clock * 2.2 + index) * 0.06;
       group.userData.crystal.scale.setScalar(pulse);
@@ -572,5 +568,5 @@ export function createView(canvas, world) {
 
   window.addEventListener('resize', resize);
 
-  return { render, sync, pick, setOrbit, flipCamera, updateCamera, updateTitleCamera, resize, zoom, camera, orbit, scene };
+  return { render, sync, pick, setOrbit, flipCamera, updateCamera, updateTitleCamera, resize, zoom, camera, orbit, scene, setShotCamera, releaseShotCamera };
 }

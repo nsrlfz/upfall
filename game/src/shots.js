@@ -1,6 +1,7 @@
-// The four staged frames behind ?shot=title|play|up|win. Each one builds a real world from the
+// The staged frames behind ?shot=title|play|up|cave|win. Each one builds a real world from the
 // seed and uses the game's own mining, placing and gravity rules, so what a screenshot shows is
-// exactly what the code does when a person plays.
+// exactly what the code does when a person plays. `up` also clears the four Lowland shards so
+// the HUD's 4/8 and the world's remaining four ceiling shards agree with each other.
 import { PLAYER } from './config.js';
 
 function ceilingAbove(world, x, z) {
@@ -61,6 +62,8 @@ export function stageShot(game, name) {
     player.body.y = ceiling - PLAYER.height - 0.01;
     player.body.vy = 0;
     player.body.grounded = true;
+    // The four Lowland shards are already gathered in this frame, so the HUD and the world agree.
+    for (const shard of world.shardList().filter((entry) => entry.side === 'low')) world.dig(shard.x, shard.y, shard.z);
     // A short ceiling bridge, laid the way the player would: new blocks hang from the rime.
     const bridgeY = ceiling - 1;
     run.inventory.basalt = 12;

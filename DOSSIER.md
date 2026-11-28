@@ -52,7 +52,8 @@ the staged screenshots are real states of that world.
   flecks, grit, rime frost and glimmer crystal, all hand-placed pixels.
 - The delver is a small suit-and-visor figure built from boxes with a glowing chest core, a gravity
   ring at its feet and a walk cycle. Its rig rolls 180° on flip.
-- Sky is a gradient shader sphere, stars, a cold moon with a halo, and far silhouettes for depth.
+- Sky is a bright daytime gradient shader sphere, drifting cloud sprites, a warm sun with a halo,
+  and saturated turf/rime so the islands read at thumbnail size.
 - Every sound is Web Audio synthesis (`audio.js`): mining thuds and hiss, placement clicks, pickup
   chimes, a rising flip whoosh, a landing thump scaled by impact, a shard arpeggio, a pad under
   play and a low fall for the void.
@@ -75,6 +76,7 @@ the staged screenshots are real states of that world.
 
 ## Screenshots
 
-Taken with headless Chromium against the real game at 1280×720, from `shots.json` scenes. The
-cover is the gravity-flipped frame: the delver hanging from the Underisle, a ceiling bridge laid,
-the Lowland far below, the HUD showing `GRAVITY UP`.
+Taken with headless Chromium against the real game at 1280×720, in a desktop browser session. The
+cover is the gravity-flipped frame: the delver at the Underisle's rim, a ceiling bridge laid, the
+Lowland across the gap, the HUD showing `GRAVITY UP`. The win frame records a real run
+(`8/8 shards · 00:10 · 3,384 score · 20 blocks mined · 6 placed · 3 flips`).

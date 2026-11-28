@@ -1,4 +1,5 @@
-// UPFALL's block art, drawn pixel by pixel into a 16px tile atlas at boot. Nothing is loaded:
+// UPFALL's block art, drawn pixel by pixel into a 16px tile atlas at boot. The palette is kept
+// saturated enough to read at thumbnail size against the bright day sky. Nothing is loaded:
 // the turf moss, marl strata, basalt flecks, grit sand, rime frost and glimmer crystal are all
 // hand-placed here with a seeded speckle pass, so the game ships no image files at all.
 import { createRandom } from './random.js';
@@ -26,7 +27,7 @@ function speckle(ctx, ox, oy, base, flecks, seed) {
 }
 
 function drawTurfTop(ctx, ox, oy) {
-  speckle(ctx, ox, oy, '#3f8a68', [['#57a97f', 26, 1], ['#2c684f', 20, 1], ['#6cbd90', 8, 1]], 0x51a1);
+  speckle(ctx, ox, oy, '#3f9c6d', [['#5cc086', 28, 1], ['#2d7a52', 20, 1], ['#84dfa4', 9, 1]], 0x51a1);
   // A few tiny tufts: two dark pixels with a bright one above.
   const random = createRandom(0x7f3);
   ctx.fillStyle = '#2a624b';
@@ -46,9 +47,9 @@ function drawTurfSide(ctx, ox, oy) {
   const random = createRandom(0x9c1);
   for (let x = 0; x < TILE; x += 1) {
     const depth = 3 + (random() < 0.5 ? 0 : 1) + (random() < 0.25 ? 1 : 0);
-    ctx.fillStyle = '#3f8a68';
+    ctx.fillStyle = '#3f9c6d';
     ctx.fillRect(ox + x, oy, 1, depth);
-    ctx.fillStyle = '#2c684f';
+    ctx.fillStyle = '#2d7a52';
     ctx.fillRect(ox + x, oy + depth - 1, 1, 1);
     if (random() < 0.45) {
       ctx.fillStyle = '#57a97f';
@@ -58,7 +59,7 @@ function drawTurfSide(ctx, ox, oy) {
 }
 
 function drawMarl(ctx, ox, oy) {
-  speckle(ctx, ox, oy, '#8f6a4a', [['#a37d57', 24, 1], ['#725139', 20, 1], ['#b08a63', 10, 1]], 0x2f11);
+  speckle(ctx, ox, oy, '#a57a52', [['#bd9368', 24, 1], ['#7f5a3c', 20, 1], ['#cfa679', 11, 1]], 0x2f11);
   // Horizontal strata, one pixel tall, broken up now and then.
   ctx.fillStyle = 'rgba(78, 55, 38, 0.45)';
   ctx.fillRect(ox, oy + 5, TILE, 1);
@@ -68,7 +69,7 @@ function drawMarl(ctx, ox, oy) {
 }
 
 function drawBasalt(ctx, ox, oy) {
-  speckle(ctx, ox, oy, '#394256', [['#4b5772', 22, 1], ['#2a3143', 20, 1], ['#566382', 8, 1]], 0x6113);
+  speckle(ctx, ox, oy, '#46516a', [['#5d6b88', 22, 1], ['#333c50', 20, 1], ['#73839e', 10, 1]], 0x6113);
   // Cold lime veins, rare: the stone remembers the shards inside it.
   const random = createRandom(0x4d2);
   ctx.fillStyle = 'rgba(94, 143, 134, 0.45)';
@@ -80,14 +81,14 @@ function drawBasalt(ctx, ox, oy) {
 }
 
 function drawGrit(ctx, ox, oy) {
-  speckle(ctx, ox, oy, '#cdb887', [['#e2d0a2', 26, 1], ['#a8906a', 20, 1], ['#f0e2ba', 10, 1]], 0x1a77);
+  speckle(ctx, ox, oy, '#d9c087', [['#f0dda8', 26, 1], ['#b39767', 20, 1], ['#faedc4', 11, 1]], 0x1a77);
   ctx.fillStyle = 'rgba(120, 96, 66, 0.35)';
   ctx.fillRect(ox + 2, oy + 3, 4, 1);
   ctx.fillRect(ox + 9, oy + 12, 5, 1);
 }
 
 function drawRime(ctx, ox, oy) {
-  speckle(ctx, ox, oy, '#a9d8d9', [['#d3f2ef', 24, 1], ['#7fb3bd', 18, 1], ['#eefcf9', 10, 1]], 0x5e21);
+  speckle(ctx, ox, oy, '#b9e6e4', [['#e2faf6', 26, 1], ['#8cc3ca', 16, 1], ['#f6fffd', 12, 1]], 0x5e21);
   // Frost cracks meeting like the underside of a frozen lake.
   ctx.strokeStyle = 'rgba(88, 138, 155, 0.55)';
   ctx.lineWidth = 1;

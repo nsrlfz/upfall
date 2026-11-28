@@ -19,7 +19,6 @@ const view = createView(canvas, game.world);
 const hud = createHud();
 const audio = createAudio();
 hud.setSeed(seed);
-window.__upfall = { game, view, hud };
 
 const input = {
   keys: new Set(),
@@ -33,6 +32,7 @@ const input = {
   lastX: 0,
   lastY: 0,
 };
+window.__upfall = { game, view, hud, input };
 
 function wishDirection() {
   const forward = Number(input.keys.has('KeyW') || input.keys.has('ArrowUp')) - Number(input.keys.has('KeyS') || input.keys.has('ArrowDown'));
@@ -148,7 +148,7 @@ function applyMode() {
   } else if (mode === MODE.won) {
     hud.update(game);
     hud.showWin(
-      `${runSummary()} · ${game.run.mined} blocks mined · ${game.run.placed} placed · ${game.run.flips} flips`,
+      `${runSummary()} · ${game.run.mined} blocks mined · ${game.run.placed} placed · ${game.run.flips} flip${game.run.flips === 1 ? '' : 's'}`,
     );
     audio.stopPad();
     audio.win();

@@ -35,14 +35,15 @@ export const FLIP_COOLDOWN = 0.28;
 
 export const HOTBAR = ['turf', 'marl', 'basalt', 'grit'];
 
-/** Block kinds. `tile` names the atlas cells a face uses; `loose` blocks fall in gravity's direction. */
+/** Block kinds. `tile` names the atlas cells a face uses; `loose` blocks fall in gravity's direction;
+ *  `swatch` is the hotbar colour and is kept in step with the atlas palette. */
 export const BLOCKS = {
   air: { name: 'Air', solid: false },
-  turf: { name: 'Turf', solid: true, tile: { top: 'turfTop', side: 'turfSide', bottom: 'marl' }, swatch: '#4f9c78' },
-  marl: { name: 'Marl', solid: true, tile: { top: 'marl', side: 'marl', bottom: 'marl' }, swatch: '#9a7150' },
-  basalt: { name: 'Basalt', solid: true, tile: { top: 'basalt', side: 'basalt', bottom: 'basalt' }, swatch: '#3d465c' },
-  grit: { name: 'Grit', solid: true, loose: true, tile: { top: 'grit', side: 'grit', bottom: 'grit' }, swatch: '#d8c391' },
-  rime: { name: 'Rime', solid: true, tile: { top: 'rime', side: 'rime', bottom: 'rime' }, swatch: '#b7e6e4' },
+  turf: { name: 'Turf', solid: true, tile: { top: 'turfTop', side: 'turfSide', bottom: 'marl' }, swatch: '#3f9c6d' },
+  marl: { name: 'Marl', solid: true, tile: { top: 'marl', side: 'marl', bottom: 'marl' }, swatch: '#a57a52' },
+  basalt: { name: 'Basalt', solid: true, tile: { top: 'basalt', side: 'basalt', bottom: 'basalt' }, swatch: '#46516a' },
+  grit: { name: 'Grit', solid: true, loose: true, tile: { top: 'grit', side: 'grit', bottom: 'grit' }, swatch: '#d9c087' },
+  rime: { name: 'Rime', solid: true, tile: { top: 'rime', side: 'rime', bottom: 'rime' }, swatch: '#b9e6e4' },
   shard: { name: 'Glimmer shard', solid: true, tile: { top: 'shard', side: 'shard', bottom: 'shard' }, swatch: '#5cffe0' },
 };
 
