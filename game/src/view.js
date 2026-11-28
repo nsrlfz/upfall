@@ -7,7 +7,7 @@ import { makeAtlasCanvas } from './blocks.js';
 import { hash3 } from './random.js';
 import { raycastVoxels } from './raycast.js';
 
-const FACE_SHADE = { top: 1.0, bottom: 0.5, px: 0.86, nx: 0.7, pz: 0.8, nz: 0.66 };
+const FACE_SHADE = { top: 1.0, bottom: 0.78, px: 0.9, nx: 0.78, pz: 0.85, nz: 0.74 };
 
 /** The six faces of a block cell, each as four corners wound counter-clockwise from outside. */
 const FACES = [
@@ -39,10 +39,10 @@ function buildSky(scene) {
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      top: { value: new THREE.Color('#060a16') },
-      mid: { value: new THREE.Color('#152238') },
-      horizon: { value: new THREE.Color('#4a4258') },
-      low: { value: new THREE.Color('#070910') },
+      top: { value: new THREE.Color('#101c34') },
+      mid: { value: new THREE.Color('#263d5c') },
+      horizon: { value: new THREE.Color('#766c85') },
+      low: { value: new THREE.Color('#151b2a') },
     },
     vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
@@ -121,26 +121,26 @@ export function createView(canvas, world) {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.38;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0d1524, 0.0075);
+  scene.fog = new THREE.FogExp2(0x1a2740, 0.0062);
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 500);
 
   buildSky(scene);
 
-  scene.add(new THREE.HemisphereLight(0xa9ddff, 0x3d4658, 1.35));
-  const sun = new THREE.DirectionalLight(0xffd9a8, 1.6);
+  scene.add(new THREE.HemisphereLight(0xc4ebff, 0x66748c, 2.15));
+  const sun = new THREE.DirectionalLight(0xffd9a8, 1.85);
   sun.position.set(-34, 46, 26);
   scene.add(sun);
   // The Underisle is only ever seen from underneath, so the sky itself is a second, cooler sun.
-  const underLight = new THREE.DirectionalLight(0x8fe0d8, 1.15);
+  const underLight = new THREE.DirectionalLight(0xa8f0e8, 1.85);
   underLight.position.set(18, -34, 12);
   scene.add(underLight);
-  const fill = new THREE.DirectionalLight(0x7fb6d8, 0.55);
+  const fill = new THREE.DirectionalLight(0x8fc4e6, 0.8);
   fill.position.set(30, -20, -28);
   scene.add(fill);
-  scene.add(new THREE.AmbientLight(0x3a4b62, 0.85));
+  scene.add(new THREE.AmbientLight(0x5a7090, 1.5));
 
   const { canvas: atlasCanvas, rects } = makeAtlasCanvas();
   const atlas = new THREE.CanvasTexture(atlasCanvas);
@@ -168,7 +168,7 @@ export function createView(canvas, world) {
   const caveCrystalMaterial = new THREE.MeshStandardMaterial({
     color: 0xffd8a2,
     emissive: 0xffa347,
-    emissiveIntensity: 1.7,
+    emissiveIntensity: 2.1,
     roughness: 0.25,
     metalness: 0.1,
   });
@@ -177,15 +177,15 @@ export function createView(canvas, world) {
     color: 0xffb066,
     blending: THREE.AdditiveBlending,
     transparent: true,
-    opacity: 0.6,
+    opacity: 0.72,
     depthWrite: false,
   });
-  const caveLight = new THREE.PointLight(0xffab5e, 130, 34, 2);
+  const caveLight = new THREE.PointLight(0xffb872, 210, 40, 2);
   scene.add(caveLight);
   const shardMaterial = new THREE.MeshStandardMaterial({
     color: 0x8dffe6,
     emissive: 0x37e5c6,
-    emissiveIntensity: 1.5,
+    emissiveIntensity: 2.1,
     roughness: 0.22,
     metalness: 0.15,
     transparent: true,
