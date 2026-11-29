@@ -511,6 +511,7 @@ export function createView(canvas, world) {
 
   function sync(game, dt) {
     clock += dt;
+    // Staged edits (a bridge laid, a shard dug) mark state.dirty so the meshes rebuild too.
     if (game.state.dirty || game.dirty) {
       rebuildIslands();
       rebuildShards();

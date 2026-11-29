@@ -282,6 +282,7 @@ function runShot(name) {
   if (name === 'title') {
     view.updateTitleCamera(12);
   } else if (game.state.shotCamera) {
+    // A staged frame that knows its own framing wins over the canned orbit angles.
     const shotCamera = game.state.shotCamera;
     view.setShotCamera(shotCamera.position, shotCamera.target, shotCamera.fov);
   } else {
