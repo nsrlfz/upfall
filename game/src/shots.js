@@ -124,14 +124,113 @@ export function stageShot(game, name) {
   }
 
   if (name === 'win') {
-    player.spawn(2, 6);
+    // The run is over, so the frame is a wide look back at both islands: a built spur on the
+    // Lowland, rime spurs and a bridge hanging under the Underisle, and the last glimmer crystals
+    // still sealed in the world. The card sits over the middle of that view.
+    const tower = (x, z, height, base, cap) => {
+      const floor = world.findSurface(x, z, 8);
+      for (let i = 1; i <= height; i += 1) world.place(x, floor + i, z, base);
+      if (cap) world.place(x, floor + height + 1, z, cap);
+    };
+
+    // A marl and basalt watchtower on the Lowland's left rim, tall enough to stand beside the card.
+    tower(-13, 6, 7, 'marl', 'basalt');
+    tower(-11, 7, 5, 'marl', 'grit');
+    tower(-13, 8, 6, 'basalt', 'rime');
+    for (let i = 0; i < 3; i += 1) world.place(-12, world.findSurface(-12, 7, 8) + 1 + i, 7, 'marl');
+
+    // A low terraced spur running out from the right rim, with grit steps and a crystal-lit cairn.
+    for (let i = 0; i < 7; i += 1) {
+      const x = 12 + i;
+      const z = 8 - Math.floor(i / 2);
+      const floor = world.findSurface(x, z, 6);
+      world.place(x, floor + 1, z, 'marl');
+      world.place(x, floor + 2, z, i % 3 === 1 ? 'grit' : 'turf');
+    }
+    world.place(17, world.findSurface(17, 5, 6) + 1, 5, 'basalt');
+    world.place(17, world.findSurface(17, 5, 6) + 2, 5, 'basalt');
+
+    // A cantilever runs out from the Lowland's left rim and becomes a tall marl watch post, so the
+    // left edge of the frame is held by built stone instead of open sky.
+    for (let x = -15; x >= -28; x -= 1) {
+      world.place(x, 3, 7, x % 3 === 0 ? 'basalt' : 'marl');
+      world.place(x, 3, 8, 'marl');
+    }
+    for (let y = 4; y <= 13; y += 1) {
+      world.place(-24, y, 7, y % 4 === 0 ? 'grit' : 'marl');
+      world.place(-24, y, 8, 'basalt');
+    }
+    for (let dx = -1; dx <= 1; dx += 1) {
+      world.place(-24 + dx, 14, 7, 'rime');
+      world.place(-24 + dx, 14, 8, 'grit');
+    }
+
+    // Underisle: rime teeth lengthened into spurs, and a marl bridge slung between two of them.
+    for (const [x, z, depth] of [[7, -4, 5], [5, -5, 3], [-6, 2, 4], [-8, 1, 2], [2, 5, 4]]) {
+      for (let y = 19; y > 19 - depth; y -= 1) world.place(x, y, z, 'rime');
+    }
+    for (let i = 0; i < 6; i += 1) world.place(6 - i, 14, -5, 'marl');
+    for (let i = 0; i < 4; i += 1) world.place(3 + i, 14, -5, 'basalt');
+
+    // A second, longer bridge reaches out from the Underisle's right edge, dripping rime teeth and
+    // shards into the right side of the frame.
+    for (let x = 11; x <= 27; x += 1) {
+      world.place(x, 17, 1, x % 4 === 0 ? 'grit' : 'marl');
+      world.place(x, 17, 0, 'basalt');
+    }
+    for (const [x, z] of [[15, 1], [20, 0], [26, 1]]) {
+      for (let y = 16; y > 16 - (4 + (x % 3)); y -= 1) world.place(x, y, z, 'rime');
+    }
+
+    // A far watch keep on the Lowland's left quarter, where the wide shot leaves an open column of
+    // sky: two thick courses, a rime crown and an arm running back toward the rim.
+    for (let y = 2; y <= 15; y += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        world.place(-26 + dx, y, 21, y % 5 === 0 ? 'grit' : 'marl');
+        world.place(-26 + dx, y, 22, y % 6 === 0 ? 'rime' : 'basalt');
+      }
+    }
+    for (let dx = -2; dx <= 2; dx += 1) {
+      world.place(-26 + dx, 16, 21, 'rime');
+      world.place(-26 + dx, 16, 22, 'grit');
+    }
+    for (let i = 0; i < 9; i += 1) {
+      world.place(-25 + i, 9 - Math.floor(i / 4), 21 - Math.floor(i / 3), i % 3 === 0 ? 'basalt' : 'marl');
+    }
+
+    // Two glimmer crystals still hanging under the Underisle, so the backdrop carries its light.
+    const glimmer = (x, y, z) => {
+      if (!world.place(x, y, z, 'shard')) return;
+      world.state.shards.set(`${x},${y},${z}`, { x, y, z, side: 'up' });
+    };
+    glimmer(9, 13, 1);
+    glimmer(-4, 17, 6);
+    glimmer(21, 10, 0);
+    glimmer(-25, 4, 8);
+    glimmer(-26, 18, 21);
+
+    // The delver stands on the right spur, looking back over the islands.
+    player.spawn(8, 5);
+    player.body.x = 14.5;
+    player.body.z = 7.5;
+    player.body.y = world.findSurface(14, 7, 6) + 1.02;
+    player.body.vy = 0;
+    player.body.grounded = true;
+
+    game.setMode('won');
     run.time = 152;
     run.shards = 8;
     run.score = 3160;
     run.mined = 118;
     run.placed = 46;
     run.flips = 17;
-    game.setMode('won');
+    game.state.target = null;
+    game.state.shotCamera = {
+      position: [25, 13, 30],
+      target: [-2, 10, 0],
+      fov: 68,
+    };
+    game.state.dirty = true;
     return;
   }
 
