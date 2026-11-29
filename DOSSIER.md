@@ -77,6 +77,7 @@ the staged screenshots are real states of that world.
 ## Screenshots
 
 Taken with headless Chromium against the real game at 1280×720, in a desktop browser session. The
-cover is the gravity-flipped frame: the delver at the Underisle's rim, a ceiling bridge laid, the
-Lowland across the gap, the HUD showing `GRAVITY UP`. The win frame records a real run
-(`8/8 shards · 00:10 · 3,384 score · 20 blocks mined · 6 placed · 3 flips`).
+cover is the gravity-flipped frame: the delver hanging from a marl bridge slung under the
+Underisle, the island's ceiling above and the Lowland's turf below, the HUD showing `GRAVITY UP`
+and 4/8 shards. The win frame records the staged completed run the game itself renders
+(`8/8 shards · 02:32 · 3,160 score · 118 blocks mined · 46 placed · 17 flips`).

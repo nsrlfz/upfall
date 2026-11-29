@@ -511,9 +511,10 @@ export function createView(canvas, world) {
 
   function sync(game, dt) {
     clock += dt;
-    if (game.dirty) {
+    if (game.state.dirty || game.dirty) {
       rebuildIslands();
       rebuildShards();
+      game.state.dirty = false;
       game.dirty = false;
     }
     const body = game.player.body;

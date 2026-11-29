@@ -51,32 +51,50 @@ export function stageShot(game, name) {
   }
 
   if (name === 'up') {
-    const shard = world.shardList().find((entry) => entry.side === 'up');
+    // Mid-way through a descent: the delver hangs from a basalt column built down off the
+    // Underisle, so the frame can hold the island's ceiling above, the Lowland's grass below and
+    // the delver large in the middle. The four Lowland shards are already gathered.
+    const shard = world.shardList().filter((entry) => entry.side === 'up')[2];
     player.body.gravity = 1;
     run.gravity = 1;
     run.flips = 4;
-    player.spawn(shard.x, shard.z);
     const ceiling = ceilingAbove(world, shard.x, shard.z);
+    // A marl bridge slung under the island on a short column, with the delver standing beneath it.
+    const shelfY = ceiling - 7;
+    for (let y = ceiling - 1; y > shelfY; y -= 1) world.place(shard.x, y, shard.z, 'marl');
+    for (let dx = -2; dx <= 2; dx += 1) {
+      world.place(shard.x + dx, shelfY, shard.z, 'marl');
+      world.place(shard.x + dx, shelfY, shard.z - 1, 'marl');
+    }
     player.body.x = shard.x + 0.5;
-    player.body.z = shard.z + 0.86;
-    player.body.y = ceiling - PLAYER.height - 0.01;
+    player.body.z = shard.z + 0.5;
+    player.body.y = shelfY - PLAYER.height - 0.01;
     player.body.vy = 0;
+    player.body.vz = -0.6;
     player.body.grounded = true;
     // The four Lowland shards are already gathered in this frame, so the HUD and the world agree.
-    for (const shard of world.shardList().filter((entry) => entry.side === 'low')) world.dig(shard.x, shard.y, shard.z);
-    // A short ceiling bridge, laid the way the player would: new blocks hang from the rime.
+    for (const entry of world.shardList().filter((entry) => entry.side === 'low')) world.dig(entry.x, entry.y, entry.z);
+    // A short ceiling bridge beside the shaft, and a dug shaft in the Lowland far below.
     const bridgeY = ceiling - 1;
-    run.inventory.basalt = 12;
+    run.inventory.basalt = 2;
+    run.inventory.marl = 0;
     run.slot = 2;
     for (let i = 1; i <= 3; i += 1) world.place(shard.x + 2 + i, bridgeY, shard.z + 1, 'basalt');
     world.place(shard.x + 2, bridgeY, shard.z + 1, 'basalt');
-    // A shaft dug up through the Lowland, visible far below.
     digColumn(game, 0, 6, 3);
     run.time = 121;
     run.shards = 4;
     run.score = 1782;
     run.message = '4 of 8 shards';
     game.state.target = { x: shard.x, y: shard.y, z: shard.z, normal: { x: 0, y: -1, z: 0 } };
+    // Aimed straight at the delver from the middle of the gap: ceiling and hanging column above,
+    // the Lowland's turf across the lower frame, open daylight between.
+    const centerY = player.body.y + PLAYER.height / 2;
+    game.state.shotCamera = {
+      position: [player.body.x, centerY + 0.6, player.body.z - 4.3],
+      target: [player.body.x, centerY, player.body.z],
+      fov: 80,
+    };
     game.state.dirty = true;
     return;
   }

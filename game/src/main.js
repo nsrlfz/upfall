@@ -281,6 +281,9 @@ function runShot(name) {
 
   if (name === 'title') {
     view.updateTitleCamera(12);
+  } else if (game.state.shotCamera) {
+    const shotCamera = game.state.shotCamera;
+    view.setShotCamera(shotCamera.position, shotCamera.target, shotCamera.fov);
   } else {
     if (name === 'up') view.setOrbit(0.55, -0.42);
     else if (name === 'play') view.setOrbit(0.9, 0.34);
@@ -291,7 +294,8 @@ function runShot(name) {
 
   let painted = 0;
   function paint() {
-    view.sync(game, 0.016);
+    // A long first step settles the delver's flip rotation and any staged motion before capture.
+    view.sync(game, painted === 0 ? 0.25 : 0.016);
     view.render();
     hud.update(game);
     painted += 1;
