@@ -274,9 +274,11 @@ function runShot(name) {
   stageShot(game, name);
   hud.setSeed(game.state.seed);
   hud.update(game);
-  if (name === 'win') hud.showWin(`${runSummary()} · 118 blocks mined · 46 placed · 17 flips`);
+  // The framing variants (?shot=win-a, ?shot=win-b) end a run just like ?shot=win, so they get
+  // the same card and the same written result instead of the play HUD.
+  if (name.startsWith('win')) hud.showWin(`${runSummary()} · 118 blocks mined · 46 placed · 17 flips`);
   else if (name === 'lost') hud.showLost('Lost to the high dark', runSummary());
-  else if (name === 'title') hud.showScreen('title');
+  else if (name.startsWith('title')) hud.showScreen('title');
   else hud.showScreen('play');
 
   if (name === 'title') {
